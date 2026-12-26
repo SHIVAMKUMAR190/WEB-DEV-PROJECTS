@@ -1,28 +1,26 @@
-let addBtn = document.querySelector("#addBtn")
-let applicationForm = document.querySelector("#applicationForm")
+let addBtn = document.querySelector("#addBtn");
+let applicationForm = document.querySelector("#applicationForm");
 
-let company = document.querySelector("#company")
-let role = document.querySelector("#role")
-let jobLocation = document.querySelector("#location")
-let appliedDate = document.querySelector("#appliedDate")
+let company = document.querySelector("#company");
+let role = document.querySelector("#role");
+let jobLocation = document.querySelector("#location");
+let appliedDate = document.querySelector("#appliedDate");
 
-let interviewDate = document.querySelector("#interviewDate")
+let interviewDate = document.querySelector("#interviewDate");
 
+let jobLink = document.querySelector("#jobLink");
+let job_status = document.querySelector("#job_status");
+let searchInput = document.querySelector("#searchInput");
+let saveBtn = document.querySelector("#saveBtn");
+let applicationsContainer = document.querySelector("#applications");
+let searchBtn = document.querySelector("#searchBtn");
+let statusFilter = document.querySelector("#statusFilter");
+let applications = JSON.parse(localStorage.getItem("applications")) || [];
 
-let jobLink = document.querySelector("#jobLink")
-let job_status = document.querySelector("#job_status")
-let searchInput = document.querySelector("#searchInput")
-let saveBtn = document.querySelector("#saveBtn")
-let applicationsContainer = document.querySelector("#applications")
-let searchBtn = document.querySelector("#searchBtn")
-let statusFilter = document.querySelector("#statusFilter")
-let applications = JSON.parse(localStorage.getItem("applications")) || []
+let editindex;
+let sortDate = document.querySelector("#sortDate");
 
-let editindex
-let sortDate = document.querySelector("#sortDate")
-
-  let chart_box = document.querySelector("#statusChart")
-
+let chart_box = document.querySelector("#statusChart");
 
 let total_count = document.querySelector("#total_count");
 let applied_count = document.querySelector("#applied_count");
@@ -30,105 +28,83 @@ let interview_count = document.querySelector("#interview_count");
 let selected_count = document.querySelector("#selected_count");
 let rejected_count = document.querySelector("#rejected_count");
 
-
-
-let interviewRemindersList = document.querySelector("#interviewRemindersList")
-
-
+let interviewRemindersList = document.querySelector("#interviewRemindersList");
 
 let darkLightBtn = document.querySelector("#DARK_AND_LIGHT");
 
+let myChart;
+show_details();
+let now = new Date();
 
-let myChart
-show_details()
-let now = new Date()
-
-let day = now.getDate()        
-let month = now.getMonth() + 1 
-let year = now.getFullYear()  
-
-
-
-
-
+let day = now.getDate();
+let month = now.getMonth() + 1;
+let year = now.getFullYear();
 
 addBtn.addEventListener("click", function () {
+  applicationForm.style.display = "block";
 
-    applicationForm.style.display = "block"
+  editindex = undefined;
 
-    editindex = undefined
-
-    company.value = ""
-    role.value = ""
-    jobLocation.value = ""
-    appliedDate.value = ""
-    interviewDate.value = ""
-    jobLink.value = ""
-    job_status.value = "Applied"
-})
+  company.value = "";
+  role.value = "";
+  jobLocation.value = "";
+  appliedDate.value = "";
+  interviewDate.value = "";
+  jobLink.value = "";
+  job_status.value = "Applied";
+});
 
 function save_details() {
+  let new_application = {
+    id: Math.floor(Math.random() * 1000 + 1),
 
-    let new_application = {
+    company: company.value.trim(),
 
-        id: Math.floor(Math.random() * 1000 + 1),
+    role: role.value.trim(),
 
-        company: company.value.trim(),
+    location: jobLocation.value.trim(),
 
-        role: role.value.trim(),
+    appliedDate: appliedDate.value,
+    interviewDate: interviewDate.value,
 
-        location: jobLocation.value.trim(),
+    jobLink: jobLink.value.trim(),
 
-        appliedDate: appliedDate.value,
-        interviewDate: interviewDate.value,
+    job_status: job_status.value,
+  };
 
-        jobLink: jobLink.value.trim(),
+  if (editindex === undefined) {
+    applications.push(new_application);
+  } else {
+    new_application.id = applications[editindex].id;
 
-        job_status: job_status.value
-    }
+    applications[editindex] = new_application;
 
-    if (editindex === undefined) {
+    editindex = undefined;
+  }
 
-        applications.push(new_application)
+  localStorage.setItem("applications", JSON.stringify(applications));
 
-    } 
-    else {
+  company.value = "";
+  role.value = "";
+  jobLocation.value = "";
+  appliedDate.value = "";
+  interviewDate.value = "";
+  jobLink.value = "";
+  job_status.value = "Applied";
 
-        new_application.id = applications[editindex].id
+  applicationForm.style.display = "none";
 
-        applications[editindex] = new_application
-
-        editindex = undefined
-    }
-
-    localStorage.setItem(
-        "applications",
-        JSON.stringify(applications)
-    )
-
-    company.value = ""
-    role.value = ""
-    jobLocation.value = ""
-    appliedDate.value = ""
-    interviewDate.value = "" 
-    jobLink.value = ""
-    job_status.value = "Applied"
-
-    applicationForm.style.display = "none"
-
-    show_details()
-    updatedate()
+  show_details();
+  updatedate();
 }
 
-saveBtn.addEventListener("click", save_details)
+saveBtn.addEventListener("click", save_details);
 
 function show_details(data = applications) {
+  applicationsContainer.innerHTML = "";
 
-    applicationsContainer.innerHTML = ""
-
-    for (let i = 0; i < data.length; i++) {
-
-        applicationsContainer.innerHTML += `
+  for (let i = 0; i < data.length; i++) {
+    applicationsContainer.innerHTML += `
 
             <div class="app_detail">
 
@@ -183,230 +159,161 @@ function show_details(data = applications) {
                 </div>
 
             </div>
-        `
-    }
+        `;
+  }
 }
 
 function deleteApp(id) {
+  applications = applications.filter(function (app) {
+    return app.id !== id;
+  });
 
-    applications = applications.filter(function(app) {
+  localStorage.setItem("applications", JSON.stringify(applications));
 
-        return app.id !== id
-
-    })
-
-    localStorage.setItem(
-        "applications",
-        JSON.stringify(applications)
-    )
-
-    show_details()
+  show_details();
 }
 
 function editApplication(id) {
+  editindex = applications.findIndex(function (app) {
+    return app.id === id;
+  });
 
-    editindex = applications.findIndex(function(app) {
+  let app = applications[editindex];
 
-        return app.id === id
+  company.value = app.company;
+  role.value = app.role;
+  jobLocation.value = app.location;
+  appliedDate.value = app.appliedDate;
+  interviewDate.value = app.interviewDate;
+  jobLink.value = app.jobLink;
+  job_status.value = app.job_status;
 
-    })
-
-    let app = applications[editindex]
-
-    company.value = app.company
-    role.value = app.role
-    jobLocation.value = app.location
-    appliedDate.value = app.appliedDate
-    interviewDate.value = app.interviewDate 
-    jobLink.value = app.jobLink
-    job_status.value = app.job_status
-
-    addBtn.style.display = "none"
-    saveBtn.style.display = "inline-block"
-    applicationForm.style.display = "block"
+  addBtn.style.display = "none";
+  saveBtn.style.display = "inline-block";
+  applicationForm.style.display = "block";
 }
 
 function searchApplications() {
+  let searchText = searchInput.value.toLowerCase().trim();
+  let selectedStatus = statusFilter.value;
+  let filteredApplications = applications.filter(function (app) {
+    let matchsearch =
+      app.company.toLowerCase().includes(searchText) ||
+      app.role.toLowerCase().includes(searchText);
+    let matchstatus =
+      selectedStatus === "All Status" || selectedStatus === app.job_status;
 
-    let searchText = searchInput.value.toLowerCase().trim()
-    let selectedStatus = statusFilter.value
-    let filteredApplications = applications.filter(function(app) {
-          
-        
-        
-        
-        let matchsearch =  app.company.toLowerCase().includes(searchText) ||
-               app.role.toLowerCase().includes(searchText)
-        let matchstatus = (selectedStatus === "All Status") || (selectedStatus === app.job_status);
+    return matchsearch && matchstatus;
+  });
+  let sortOrder = sortDate.value;
 
+  filteredApplications.sort(function (a, b) {
+    let dateA = new Date(a.appliedDate);
+    let dateB = new Date(b.appliedDate);
 
-               return matchsearch && matchstatus
-      
-               
-             
-    })
-    let sortOrder = sortDate.value
+    if (sortOrder === "newest") {
+      return dateB - dateA;
+    } else {
+      return dateA - dateB;
+    }
+  });
 
-filteredApplications.sort(function (a, b) {
-  let dateA = new Date(a.appliedDate)
-  let dateB = new Date(b.appliedDate)
-
-  if (sortOrder === "newest") {
-    return dateB - dateA
-  } else {
-    return dateA - dateB
-  }
-})
-
-   
-
-    show_details(filteredApplications)
+  show_details(filteredApplications);
 }
 sortDate.addEventListener("change", searchApplications);
 
+searchBtn.addEventListener("click", searchApplications);
 
+let updatedashbord = function updatedashbord(params) {
+  let totalcount = 0;
+  let appliedcount = 0;
+  let selectedcount = 0;
+  let interviewcount = 0;
+  let rejectedcount = 0;
 
-
-
-
-
-
-searchBtn.addEventListener("click", searchApplications)
-
-let updatedashbord = function updatedashbord (params) {
-    let totalcount = 0
-    let appliedcount = 0 
-    let selectedcount = 0
-    let interviewcount = 0
-    let rejectedcount = 0
-    
-        for (let i = 0; i < applications.length; i++) {
-
+  for (let i = 0; i < applications.length; i++) {
     if (applications[i].job_status === "Applied") {
-        appliedcount++
+      appliedcount++;
+    } else if (applications[i].job_status === "Interview") {
+      interviewcount++;
+    } else if (applications[i].job_status === "Selected") {
+      selectedcount++;
+    } else if (applications[i].job_status === "Rejected") {
+      rejectedcount++;
     }
+  }
 
-    else if (applications[i].job_status === "Interview") {
-        interviewcount++
-    }
+  total_count.innerText = applications.length;
+  applied_count.innerText = appliedcount;
+  interview_count.innerText = interviewcount;
+  selected_count.innerText = selectedcount;
+  rejected_count.innerText = rejectedcount;
 
-    else if (applications[i].job_status === "Selected") {
-        selectedcount++
-    }
-
-    else if (applications[i].job_status === "Rejected") {
-        rejectedcount++
-    }
-}
-    
-total_count.innerText = applications.length
-  applied_count.innerText = appliedcount
-  interview_count.innerText = interviewcount
-  selected_count.innerText = selectedcount
-  rejected_count.innerText = rejectedcount
-
-
-updateChart(appliedcount, interviewcount, selectedcount, rejectedcount)
-}
+  updateChart(appliedcount, interviewcount, selectedcount, rejectedcount);
+};
 
 updatedashbord();
 
 let Dark_LIGHT_MODE = darkLightBtn.addEventListener("click", function () {
-
-    if (document.body.style.backgroundColor === "black") {
- document.body.style.backgroundColor = "white"
-        document.body.style.color = "black"
-       darkLightBtn.innerText = "Dark Mode"
-
-    } else {
-  document.body.style.backgroundColor = "black"
-        document.body.style.color = "hsl(162, 93%, 11%)"
-         darkLightBtn.innerText = "Light Mode"
-
-    }
-
-})
-
-
-
-
-
-
+  if (document.body.style.backgroundColor === "black") {
+    document.body.style.backgroundColor = "white";
+    document.body.style.color = "black";
+    darkLightBtn.innerText = "Dark Mode";
+  } else {
+    document.body.style.backgroundColor = "black";
+    document.body.style.color = "hsl(162, 93%, 11%)";
+    darkLightBtn.innerText = "Light Mode";
+  }
+});
 
 function updateChart(applied, interview, selected, rejected) {
+  if (myChart !== undefined) {
+    myChart.destroy();
+  }
 
-   
+  myChart = new Chart(chart_box, {
+    type: "doughnut",
 
-    if (myChart !== undefined) {
-        myChart.destroy()
-    }
+    data: {
+      labels: ["Applied", "Interview", "Selected", "Rejected"],
 
-    myChart = new Chart(chart_box, {
+      datasets: [
+        {
+          data: [applied, interview, selected, rejected],
 
-        type: "doughnut",
-
-        data: {   
-            
-            
-
-            labels: ["Applied", "Interview", "Selected", "Rejected"],
-
-            datasets: [{
-
-               
-                data: [applied, interview, selected, rejected],
-
-                backgroundColor: [
-                    "#eab308",
-                    "#8b5cf6",
-                    "#22c55e",
-                    "#ef4444"
-                ]
-
-            }]
-
-        }
-
-    })
-
+          backgroundColor: ["#eab308", "#8b5cf6", "#22c55e", "#ef4444"],
+        },
+      ],
+    },
+  });
 }
 
-   
-
 function updatedate(params) {
-    let day = now.getDate()        
-let month = now.getMonth() + 1 
-let year = now.getFullYear()  
-let todayString = `${year}-${month}-${day}`
+  let day = now.getDate();
+  let month = now.getMonth() + 1;
+  let year = now.getFullYear();
+  let todayString = `${year}-${month}-${day}`;
 
-for (let i = 0; i < applications.length; i++) {
-        let  = applications[i].interviewDate
+  for (let i = 0; i < applications.length; i++) {
+    let = applications[i].interviewDate;
 
-                    if (applications[i].job_status === "Interview" && interviewDate) {
-
- if (interviewDate === todayString) {
-                console.log(`today's interview: ${applications[i].company}`)
-
-
-         } 
-            else if (interviewDate > todayString) {
-
-           interviewRemindersList.innerHTML+= `
+    if (applications[i].job_status === "Interview" && interviewDate) {
+      if (interviewDate === todayString) {
+        console.log(`today's interview: ${applications[i].company}`);
+      } else if (interviewDate > todayString) {
+        interviewRemindersList.innerHTML += `
                 <div class="reminder-card">
                     <h4>COMPANY = ${applications[i].company}</h4>
                     <p> INTERVIEW DATE = ${applications[i].interviewDate}</p>
                     <p> ROLE = ${applications[i].role}
                 </div>
-            `
-          // console.log(`Upcoming interview: ${applications[i].company} on ${applications[i].interviewDate}`)
-        }
-           
-        }
+            `;
+        // console.log(`Upcoming interview: ${applications[i].company} on ${applications[i].interviewDate}`)
+      }
     }
-
-
+  }
 }
 
-updatedate()
+updatedate();
 
 //console.log(`${year}-${month}-${day}`)
